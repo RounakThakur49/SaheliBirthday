@@ -1,0 +1,99 @@
+"use client";
+
+import React, { useState } from "react";
+import dynamic from "next/dynamic";
+import { motion, useScroll, useSpring } from "motion/react";
+import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
+import { CustomCursor } from "@/components/CustomCursor";
+import { IntroCurtain } from "@/components/IntroCurtain";
+import { AmbientAudioPlayer } from "@/components/AmbientAudioPlayer";
+import { HeroSection } from "@/components/sections/HeroSection";
+import { LoveTimelineCounter } from "@/components/sections/LoveTimelineCounter";
+import { PinnedStorySection } from "@/components/sections/PinnedStorySection";
+import { InteractiveGallerySection } from "@/components/sections/InteractiveGallerySection";
+import { WishCakeSection } from "@/components/sections/WishCakeSection";
+import { ReasonsAndFinaleSection } from "@/components/sections/ReasonsAndFinaleSection";
+
+const CosmicBackdrop = dynamic(
+  () =>
+    import("@/components/three/CosmicBackdrop").then((m) => m.CosmicBackdrop),
+  { ssr: false }
+);
+
+const NAV_CHAPTERS = [
+  { href: "#hero", label: "Intro" },
+  { href: "#timeline", label: "Since 2020" },
+  { href: "#pinned-story", label: "7 Frames" },
+  { href: "#shader-gallery", label: "Shader Lab" },
+  { href: "#make-a-wish", label: "23 Candles" },
+  { href: "#reasons-finale", label: "23 Reasons" },
+];
+
+export function BirthdayExperience() {
+  const [entered, setEntered] = useState(false);
+  const [audioPlaying, setAudioPlaying] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 140,
+    damping: 26,
+    restDelta: 0.001,
+  });
+
+  const handleEnter = () => {
+    setEntered(true);
+    setAudioPlaying(true);
+  };
+
+  return (
+    <SmoothScrollProvider>
+      <div className="relative min-h-screen w-full overflow-x-clip">
+        {/* Global WebGL Aurora & Constellation Shader Canvas */}
+        <CosmicBackdrop />
+
+        {/* Top Scroll Progress Beam */}
+        <motion.div
+          style={{ scaleX }}
+          className="fixed left-0 right-0 top-0 z-40 h-[3px] origin-left bg-gradient-to-r from-rose-400 via-amber-200 to-emerald-400"
+        />
+
+        {/* Desktop Floating Chapter Navigation Pill */}
+        <nav
+          aria-label="Birthday story chapters"
+          className="fixed left-1/2 top-4 z-30 hidden -translate-x-1/2 items-center gap-1 rounded-full border border-white/10 bg-black/45 px-2 py-1.5 backdrop-blur-xl lg:flex"
+        >
+          {NAV_CHAPTERS.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="rounded-full px-3.5 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-white/70 transition hover:bg-white/10 hover:text-white"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        {/* Custom Magnetic Cursor (desktop pointer only) */}
+        <CustomCursor />
+
+        {/* Entrance Ceremony Overlay */}
+        <IntroCurtain onEnter={handleEnter} />
+
+        {/* Main Scroll Choreography */}
+        <main className="relative z-10">
+          <HeroSection entered={entered} />
+          <LoveTimelineCounter />
+          <PinnedStorySection />
+          <InteractiveGallerySection />
+          <WishCakeSection />
+          <ReasonsAndFinaleSection />
+        </main>
+
+        {/* Floating Web Audio Player + Rive-style Reactive Mascot */}
+        <AmbientAudioPlayer
+          externalPlaying={audioPlaying}
+          onSyncPlaying={setAudioPlaying}
+        />
+      </div>
+    </SmoothScrollProvider>
+  );
+}
