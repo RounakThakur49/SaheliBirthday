@@ -10,8 +10,11 @@ import { AmbientAudioPlayer } from "@/components/AmbientAudioPlayer";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { LoveTimelineCounter } from "@/components/sections/LoveTimelineCounter";
 import { PinnedStorySection } from "@/components/sections/PinnedStorySection";
+import { OrbitRingSection } from "@/components/sections/OrbitRingSection";
 import { InteractiveGallerySection } from "@/components/sections/InteractiveGallerySection";
 import { WishCakeSection } from "@/components/sections/WishCakeSection";
+import { ScratchVouchersSection } from "@/components/sections/ScratchVouchersSection";
+import { CatchHeartsGameSection } from "@/components/sections/CatchHeartsGameSection";
 import { ReasonsAndFinaleSection } from "@/components/sections/ReasonsAndFinaleSection";
 
 const CosmicBackdrop = dynamic(
@@ -22,11 +25,14 @@ const CosmicBackdrop = dynamic(
 
 const NAV_CHAPTERS = [
   { href: "#hero", label: "Intro" },
-  { href: "#timeline", label: "Since 2020" },
-  { href: "#pinned-story", label: "7 Frames" },
-  { href: "#shader-gallery", label: "Shader Lab" },
-  { href: "#make-a-wish", label: "23 Candles" },
-  { href: "#reasons-finale", label: "23 Reasons" },
+  { href: "#timeline", label: "2020" },
+  { href: "#pinned-story", label: "Frames" },
+  { href: "#orbit-ring", label: "3D Ring" },
+  { href: "#shader-gallery", label: "Shader" },
+  { href: "#make-a-wish", label: "Wish" },
+  { href: "#scratch-vouchers", label: "Gifts" },
+  { href: "#catch-hearts", label: "Game" },
+  { href: "#reasons-finale", label: "23" },
 ];
 
 export function BirthdayExperience() {
@@ -59,13 +65,13 @@ export function BirthdayExperience() {
         {/* Desktop Floating Chapter Navigation Pill */}
         <nav
           aria-label="Birthday story chapters"
-          className="fixed left-1/2 top-4 z-30 hidden -translate-x-1/2 items-center gap-1 rounded-full border border-white/10 bg-black/45 px-2 py-1.5 backdrop-blur-xl lg:flex"
+          className="fixed left-1/2 top-4 z-30 hidden -translate-x-1/2 items-center gap-0.5 whitespace-nowrap rounded-full border border-white/10 bg-black/50 px-2 py-1.5 backdrop-blur-xl lg:flex"
         >
           {NAV_CHAPTERS.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="rounded-full px-3.5 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-white/70 transition hover:bg-white/10 hover:text-white"
+              className="rounded-full px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-white/70 transition hover:bg-white/10 hover:text-white"
             >
               {item.label}
             </a>
@@ -83,8 +89,11 @@ export function BirthdayExperience() {
           <HeroSection entered={entered} />
           <LoveTimelineCounter />
           <PinnedStorySection />
+          <OrbitRingSection />
           <InteractiveGallerySection />
           <WishCakeSection />
+          <ScratchVouchersSection />
+          <CatchHeartsGameSection />
           <ReasonsAndFinaleSection />
         </main>
 

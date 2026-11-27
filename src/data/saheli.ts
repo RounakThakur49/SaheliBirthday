@@ -125,6 +125,54 @@ export const SAHELI_CHAPTERS: SaheliChapter[] = [
   },
 ];
 
+export interface BirthdayVoucher {
+  id: string;
+  code: string;
+  emoji: string;
+  title: string;
+  description: string;
+  accent: string;
+}
+
+export const BIRTHDAY_VOUCHERS: BirthdayVoucher[] = [
+  {
+    id: "saree-date",
+    code: "SAHELI-01",
+    emoji: "👗",
+    title: "Dream Saree Date Night",
+    description:
+      "Golden hour portraits, your favorite restaurant, and zero rushing home.",
+    accent: "#10b981",
+  },
+  {
+    id: "ice-cream",
+    code: "SAHELI-02",
+    emoji: "🍨",
+    title: "Midnight Dessert Run",
+    description:
+      "Valid anytime you crave ice cream or waffles — no excuses, I'm driving.",
+    accent: "#f4a8b8",
+  },
+  {
+    id: "pout-pass",
+    code: "SAHELI-03",
+    emoji: "🥺",
+    title: "One Free Argument Win",
+    description:
+      "Flash that signature cute pout + this coupon for instant 100% victory.",
+    accent: "#fbbf24",
+  },
+  {
+    id: "real-gift",
+    code: "SAHELI-23",
+    emoji: "🎁",
+    title: "Chapter 23 Mystery Gift",
+    description:
+      "Redeemable in person for a hand-picked 23rd birthday surprise waiting for you!",
+    accent: "#c084fc",
+  },
+];
+
 export const TWENTY_THREE_REASONS: string[] = [
   "The way your eyes light up whenever a birthday cake arrives.",
   "Your adorable, unstoppable dramatic pout that always wins every argument.",

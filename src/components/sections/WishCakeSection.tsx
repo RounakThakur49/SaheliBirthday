@@ -1,9 +1,17 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import confetti from "canvas-confetti";
-import { Flame, MailOpen, RotateCcw, Sparkles, Wind } from "lucide-react";
+import {
+  Flame,
+  MailOpen,
+  Mic,
+  MicOff,
+  RotateCcw,
+  Sparkles,
+  Wind,
+} from "lucide-react";
 import { LOVE_LETTER_PARAGRAPHS, SAHELI_PROFILE } from "@/data/saheli";
 import { BorderBeam, SpotlightCard } from "@/components/ui/MotionPrimitives";
 import { birthdayAudio } from "@/lib/audioSynth";
@@ -11,35 +19,142 @@ import { birthdayAudio } from "@/lib/audioSynth";
 export function WishCakeSection() {
   const [candlesLit, setCandlesLit] = useState(true);
   const [showLottieBurst, setShowLottieBurst] = useState(false);
+  const [micActive, setMicActive] = useState(false);
+  const [micError, setMicError] = useState<string | null>(null);
+  const [breathLevel, setBreathLevel] = useState(0);
 
-  const blowCandles = () => {
-    if (!candlesLit) return;
-    setCandlesLit(false);
-    setShowLottieBurst(true);
-    birthdayAudio.playHappyBirthdayMelody();
+  const streamRef = useRef<MediaStream | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const blowHoldFramesRef = useRef(0);
 
-    confetti({
-      particleCount: 110,
-      spread: 90,
-      origin: { y: 0.62 },
-      colors: ["#f4a8b8", "#f7dfb9", "#34d399", "#fb7185", "#c084fc"],
+  const stopMic = useCallback(() => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+    if (audioCtxRef.current) {
+      audioCtxRef.current.close().catch(() => {});
+      audioCtxRef.current = null;
+    }
+    blowHoldFramesRef.current = 0;
+    setMicActive(false);
+    setBreathLevel(0);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      stopMic();
+    };
+  }, [stopMic]);
+
+  const blowCandles = useCallback(() => {
+    stopMic();
+    setCandlesLit((prev) => {
+      if (!prev) return prev;
+      setShowLottieBurst(true);
+      birthdayAudio.playHappyBirthdayMelody();
+
+      confetti({
+        particleCount: 110,
+        spread: 90,
+        origin: { y: 0.62 },
+        colors: ["#f4a8b8", "#f7dfb9", "#34d399", "#fb7185", "#c084fc"],
+      });
+      window.setTimeout(() => {
+        confetti({
+          particleCount: 70,
+          angle: 60,
+          spread: 65,
+          origin: { x: 0.1, y: 0.7 },
+        });
+        confetti({
+          particleCount: 70,
+          angle: 120,
+          spread: 65,
+          origin: { x: 0.9, y: 0.7 },
+        });
+      }, 350);
+
+      window.setTimeout(() => setShowLottieBurst(false), 1800);
+      return false;
     });
-    window.setTimeout(() => {
-      confetti({
-        particleCount: 70,
-        angle: 60,
-        spread: 65,
-        origin: { x: 0.1, y: 0.7 },
-      });
-      confetti({
-        particleCount: 70,
-        angle: 120,
-        spread: 65,
-        origin: { x: 0.9, y: 0.7 },
-      });
-    }, 350);
+  }, [stopMic]);
 
-    window.setTimeout(() => setShowLottieBurst(false), 1800);
+  const startMicBlowDetection = async () => {
+    setMicError(null);
+    if (micActive) {
+      stopMic();
+      return;
+    }
+    if (
+      typeof navigator === "undefined" ||
+      !navigator.mediaDevices?.getUserMedia
+    ) {
+      setMicError("Microphone not supported here — tap the cake to blow!");
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+        },
+      });
+      streamRef.current = stream;
+
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext })
+          .webkitAudioContext;
+      const ctx = new AudioCtx();
+      audioCtxRef.current = ctx;
+
+      const source = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.45;
+      source.connect(analyser);
+
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      setMicActive(true);
+
+      const monitor = () => {
+        analyser.getByteFrequencyData(data);
+        // Blowing air creates broad low-to-mid frequency turbulence
+        let sum = 0;
+        const bins = Math.min(data.length, 36);
+        for (let i = 0; i < bins; i++) {
+          sum += data[i];
+        }
+        const normalized = Math.min(1, sum / (bins * 165));
+        setBreathLevel(normalized);
+
+        if (normalized > 0.34) {
+          blowHoldFramesRef.current += 1;
+        } else {
+          blowHoldFramesRef.current = Math.max(0, blowHoldFramesRef.current - 1);
+        }
+
+        if (blowHoldFramesRef.current >= 10 || normalized > 0.62) {
+          blowCandles();
+          return;
+        }
+
+        rafRef.current = requestAnimationFrame(monitor);
+      };
+
+      rafRef.current = requestAnimationFrame(monitor);
+    } catch {
+      setMicError("Mic permission blocked — tap the cake or button to blow!");
+      stopMic();
+    }
   };
 
   const relight = () => {
@@ -50,7 +165,7 @@ export function WishCakeSection() {
   return (
     <section
       id="make-a-wish"
-      className="relative z-10 mx-auto max-w-5xl px-5 py-24 sm:px-10 sm:py-32"
+      className="relative z-10 mx-auto max-w-5xl px-5 py-24 sm:px-10 sm:py-28"
     >
       <SpotlightCard
         className="relative overflow-hidden p-6 sm:p-12"
@@ -73,11 +188,11 @@ export function WishCakeSection() {
 
           <p className="mt-2 max-w-lg text-sm text-white/65 sm:text-base">
             {candlesLit
-              ? "Close your eyes, make your biggest 23rd birthday wish, and tap the cake or button below to blow out the candles."
+              ? "Close your eyes, make your biggest 23rd birthday wish, and blow into your microphone (or tap the cake) to blow out the candles."
               : "The candles are out, the song is playing, and your birthday letter is unlocked below."}
           </p>
 
-          {/* Interactive SVG + Lottie Cake Stage */}
+          {/* Interactive SVG Cake Stage */}
           <div className="relative my-8 flex h-64 w-full max-w-sm items-center justify-center">
             {showLottieBurst && (
               <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
@@ -108,24 +223,29 @@ export function WishCakeSection() {
               onClick={candlesLit ? blowCandles : relight}
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
-              aria-label={candlesLit ? "Blow out birthday candles" : "Relight candles"}
+              aria-label={
+                candlesLit ? "Blow out birthday candles" : "Relight candles"
+              }
               className="group relative flex flex-col items-center focus:outline-none"
             >
               {/* Glowing 2 & 3 Candles */}
               <div className="relative z-10 -mb-3 flex items-end gap-8">
                 {["2", "3"].map((digit, i) => (
                   <div key={digit} className="flex flex-col items-center">
-                    {/* Flame or smoke */}
-                    <div className="relative h-9 w-6 flex items-end justify-center">
+                    <div className="relative flex h-9 w-6 items-end justify-center">
                       <AnimatePresence>
                         {candlesLit ? (
                           <motion.div
                             key="flame"
                             initial={{ scale: 0, opacity: 0 }}
                             animate={{
-                              scale: [1, 1.15, 0.96, 1.1, 1],
-                              rotate: [-3, 4, -2, 3, 0],
-                              opacity: 1,
+                              scaleX: [1, 1.12 - breathLevel * 0.35, 0.95, 1],
+                              scaleY: Math.max(0.45, 1 - breathLevel * 0.55),
+                              rotate:
+                                breathLevel > 0.08
+                                  ? 18 * breathLevel + (i === 0 ? 4 : -4)
+                                  : [-3, 4, -2, 3, 0],
+                              opacity: Math.max(0.45, 1 - breathLevel * 0.4),
                             }}
                             exit={{
                               scale: [1.3, 0],
@@ -134,11 +254,11 @@ export function WishCakeSection() {
                               transition: { duration: 0.35 },
                             }}
                             transition={{
-                              duration: 0.9 + i * 0.2,
-                              repeat: Infinity,
+                              duration: micActive ? 0.12 : 0.9 + i * 0.2,
+                              repeat: micActive ? 0 : Infinity,
                               ease: "easeInOut",
                             }}
-                            className="h-7 w-4 rounded-full bg-gradient-to-t from-orange-500 via-amber-300 to-white shadow-[0_0_24px_#fbbf24]"
+                            className="h-7 w-4 origin-bottom rounded-full bg-gradient-to-t from-orange-500 via-amber-300 to-white shadow-[0_0_24px_#fbbf24]"
                           />
                         ) : (
                           <motion.div
@@ -151,7 +271,6 @@ export function WishCakeSection() {
                         )}
                       </AnimatePresence>
                     </div>
-                    {/* Number Candle */}
                     <span className="font-display text-4xl font-extrabold text-gradient-love drop-shadow-[0_4px_10px_rgba(244,168,184,0.5)]">
                       {digit}
                     </span>
@@ -174,23 +293,39 @@ export function WishCakeSection() {
                     <stop offset="100%" stopColor="#881337" />
                   </linearGradient>
                 </defs>
-                {/* Plate */}
-                <ellipse cx="140" cy="134" rx="122" ry="12" fill="#f7dfb9" opacity="0.9" />
-                {/* Bottom Tier */}
-                <rect x="44" y="76" width="192" height="54" rx="16" fill="url(#cakeTier2)" />
-                {/* Frosting drip bottom */}
+                <ellipse
+                  cx="140"
+                  cy="134"
+                  rx="122"
+                  ry="12"
+                  fill="#f7dfb9"
+                  opacity="0.9"
+                />
+                <rect
+                  x="44"
+                  y="76"
+                  width="192"
+                  height="54"
+                  rx="16"
+                  fill="url(#cakeTier2)"
+                />
                 <path
                   d="M44 86 Q62 102 80 86 Q98 104 116 86 Q134 102 152 86 Q170 104 188 86 Q206 102 224 86 L236 86 L236 76 L44 76 Z"
                   fill="#fdf2f8"
                   opacity="0.92"
                 />
-                {/* Top Tier */}
-                <rect x="74" y="34" width="132" height="44" rx="14" fill="url(#cakeTier1)" />
+                <rect
+                  x="74"
+                  y="34"
+                  width="132"
+                  height="44"
+                  rx="14"
+                  fill="url(#cakeTier1)"
+                />
                 <path
                   d="M74 44 Q88 58 102 44 Q116 58 130 44 Q144 58 158 44 Q172 58 186 44 Q198 54 206 44 L206 34 L74 34 Z"
                   fill="#fff1f2"
                 />
-                {/* Decorative pearls */}
                 {[66, 96, 126, 156, 186, 214].map((cx) => (
                   <circle key={cx} cx={cx} cy="112" r="4" fill="#f7dfb9" />
                 ))}
@@ -198,18 +333,65 @@ export function WishCakeSection() {
             </motion.button>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-4">
+          {/* Breath Level Meter when Mic is listening */}
+          {candlesLit && micActive && (
+            <div className="mb-5 w-full max-w-xs">
+              <div className="mb-1.5 flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-emerald-200">
+                <span>Blow into your mic!</span>
+                <span>{Math.round(breathLevel * 100)}%</span>
+              </div>
+              <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/10">
+                <motion.div
+                  className="h-full rounded-full bg-gradient-to-r from-emerald-300 via-amber-200 to-rose-400"
+                  animate={{ width: `${Math.min(100, breathLevel * 140)}%` }}
+                  transition={{ duration: 0.08 }}
+                />
+              </div>
+            </div>
+          )}
+
+          {micError && (
+            <p className="mb-4 text-xs text-rose-200/80">{micError}</p>
+          )}
+
+          <div className="flex flex-wrap items-center justify-center gap-3.5">
             {candlesLit ? (
-              <motion.button
-                type="button"
-                onClick={blowCandles}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-amber-200 via-rose-300 to-pink-400 px-8 py-3.5 text-xs font-bold uppercase tracking-[0.22em] text-obsidian shadow-[0_10px_35px_rgba(247,223,185,0.35)]"
-              >
-                <Wind className="h-4 w-4" />
-                <span>Blow Out 23 Candles</span>
-              </motion.button>
+              <>
+                <motion.button
+                  type="button"
+                  onClick={startMicBlowDetection}
+                  whileHover={{ scale: 1.04 }}
+                  whileTap={{ scale: 0.96 }}
+                  className={`inline-flex items-center gap-2 rounded-full border px-6 py-3.5 text-xs font-bold uppercase tracking-[0.2em] transition ${
+                    micActive
+                      ? "border-emerald-300/60 bg-emerald-400/20 text-emerald-100 shadow-[0_0_24px_rgba(52,211,153,0.35)]"
+                      : "border-white/20 bg-white/5 text-white hover:bg-white/10"
+                  }`}
+                >
+                  {micActive ? (
+                    <>
+                      <MicOff className="h-4 w-4 text-emerald-300" />
+                      <span>Listening... (Stop)</span>
+                    </>
+                  ) : (
+                    <>
+                      <Mic className="h-4 w-4 text-amber-200" />
+                      <span>Blow With Mic</span>
+                    </>
+                  )}
+                </motion.button>
+
+                <motion.button
+                  type="button"
+                  onClick={blowCandles}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-amber-200 via-rose-300 to-pink-400 px-8 py-3.5 text-xs font-bold uppercase tracking-[0.22em] text-obsidian shadow-[0_10px_35px_rgba(247,223,185,0.35)]"
+                >
+                  <Wind className="h-4 w-4" />
+                  <span>Tap to Blow Candles</span>
+                </motion.button>
+              </>
             ) : (
               <motion.button
                 type="button"
