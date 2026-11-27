@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import confetti from "canvas-confetti";
-import { Eye, Lock, Sparkles } from "lucide-react";
+import { Lock, Sparkles } from "lucide-react";
 import { SAHELI_PROFILE } from "@/data/saheli";
 import { birthdayAudio } from "@/lib/audioSynth";
 import { Meteors } from "@/components/ui/MotionPrimitives";
@@ -65,14 +65,8 @@ export function IntroCurtain({ onEnter }: { onEnter: () => void }) {
   const [countdown, setCountdown] = useState<CountdownState>(
     getCountdownToBirthday
   );
-  const [hasPreviewParam, setHasPreviewParam] = useState(false);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("preview") === "1") {
-      setHasPreviewParam(true);
-    }
-
     const tick = window.setInterval(() => {
       setCountdown(getCountdownToBirthday());
     }, 1000);
@@ -213,7 +207,7 @@ export function IntroCurtain({ onEnter }: { onEnter: () => void }) {
                 <span>Enter Her Universe</span>
               </motion.button>
             ) : (
-              <div className="mt-5 flex flex-col items-center gap-2.5">
+              <div className="mt-5 flex flex-col items-center">
                 <button
                   type="button"
                   disabled
@@ -222,17 +216,6 @@ export function IntroCurtain({ onEnter }: { onEnter: () => void }) {
                   <Lock className="h-3.5 w-3.5 text-rose-300/70" />
                   <span>Locked Until 00:00:00</span>
                 </button>
-
-                {(SAHELI_PROFILE.showCreatorPreviewButton || hasPreviewParam) && (
-                  <button
-                    type="button"
-                    onClick={handleUnlock}
-                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] uppercase tracking-[0.2em] text-white/50 transition hover:bg-white/5 hover:text-rose-200"
-                  >
-                    <Eye className="h-3 w-3" />
-                    <span>Creator Preview</span>
-                  </button>
-                )}
               </div>
             )}
           </motion.div>

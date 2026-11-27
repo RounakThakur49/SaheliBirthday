@@ -22,9 +22,6 @@ export const SAHELI_PROFILE = {
   relationshipStartISO: "2020-08-20T00:00:00",
   relationshipDateDisplay: "20 · 08 · 2020",
   signOff: "Forever yours, always & beyond",
-  // Set to false before sending the link to Saheli so only the countdown unlocks it
-  // (You can still bypass anytime by adding ?preview=1 to the URL)
-  showCreatorPreviewButton: true,
 };
 
 export const SAHELI_CHAPTERS: SaheliChapter[] = [
