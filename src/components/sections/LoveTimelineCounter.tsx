@@ -3,10 +3,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { Heart, Sparkles, Stars } from "lucide-react";
 import { SAHELI_PROFILE } from "@/data/saheli";
-import { BorderBeam, SpotlightCard } from "@/components/ui/MotionPrimitives";
+import { ColonSeparator, RollingDigit } from "@/components/ui/ModernCountdown";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -60,27 +60,25 @@ function computeElapsedSince(startISO: string): ElapsedTime {
   return { years, months, days, hours, minutes, seconds, totalDays };
 }
 
-function RollingDigit({ value, label }: { value: number; label: string }) {
-  const formatted = String(value).padStart(2, "0");
+function RollingSegment({
+  value,
+  label,
+  accent = false,
+}: {
+  value: number;
+  label: string;
+  accent?: boolean;
+}) {
+  const str = String(value).padStart(2, "0");
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-4 backdrop-blur-md">
-      <div className="relative h-10 overflow-hidden sm:h-12">
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.span
-            key={formatted}
-            initial={{ y: 24, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -24, opacity: 0 }}
-            transition={{ type: "spring", stiffness: 280, damping: 24 }}
-            className="block font-display text-3xl font-extrabold text-gradient-love sm:text-4xl"
-          >
-            {formatted}
-          </motion.span>
-        </AnimatePresence>
-      </div>
-      <span className="mt-1 text-[10px] uppercase tracking-[0.22em] text-white/55">
+    <div className="flex flex-col items-start">
+      <span className="pl-0.5 font-clock text-[9px] font-medium lowercase tracking-[0.22em] text-rose-100/60 sm:text-[10px]">
         {label}
       </span>
+      <div className="mt-0.5 flex items-center">
+        <RollingDigit digit={str[0]} accent={accent} compact />
+        <RollingDigit digit={str[1]} accent={accent} compact />
+      </div>
     </div>
   );
 }
@@ -134,7 +132,7 @@ export function LoveTimelineCounter() {
       color: "rgba(247, 223, 185, 0.25)",
     },
     {
-      date: "20 · 08 · 2020",
+      date: "20 · 08 · 2022",
       title: "The Day 'Us' Began",
       desc: `${elapsed.totalDays.toLocaleString()} sunrises later, every single second with you is still my favorite memory.`,
       icon: Heart,
@@ -156,15 +154,15 @@ export function LoveTimelineCounter() {
       className="relative overflow-hidden py-24 sm:py-32"
     >
       {/* Scrubbed Kinetic Marquee Ribbons */}
-      <div className="pointer-events-none mb-16 space-y-3 overflow-hidden opacity-35 select-none">
-        <div className="ribbon-track-left flex whitespace-nowrap font-display text-3xl font-extrabold uppercase tracking-[0.2em] text-rose-200 sm:text-5xl">
+      <div className="pointer-events-none mb-16 space-y-3 overflow-hidden opacity-55 select-none">
+        <div className="ribbon-track-left flex whitespace-nowrap font-display text-3xl font-extrabold uppercase tracking-[0.2em] text-gradient-love sm:text-5xl">
           {Array.from({ length: 4 }).map((_, i) => (
             <span key={i} className="mr-8">
-              SAHELI PAUL ✦ 29.11.2003 ✦ TURNING 23 ✦ SINCE 20.08.2020 ✦
+              SAHELI PAUL ✦ 29.11.2003 ✦ TURNING 23 ✦ SINCE 20.08.2022 ✦
             </span>
           ))}
         </div>
-        <div className="ribbon-track-right -translate-x-1/4 flex whitespace-nowrap font-serif text-2xl italic tracking-[0.18em] text-emerald-200 sm:text-4xl">
+        <div className="ribbon-track-right -translate-x-1/4 flex whitespace-nowrap font-serif text-2xl italic tracking-[0.18em] text-amber-200 sm:text-4xl">
           {Array.from({ length: 4 }).map((_, i) => (
             <span key={i} className="mr-8">
               forever my favorite person • {elapsed.totalDays.toLocaleString()} days together • always &amp; beyond •
@@ -174,71 +172,67 @@ export function LoveTimelineCounter() {
       </div>
 
       <div className="mx-auto max-w-6xl px-5 sm:px-10">
-        {/* Live Relationship Cosmos Counter */}
-        <SpotlightCard
-          className="relative p-6 sm:p-10"
-          spotlightColor="rgba(244, 168, 184, 0.2)"
-          tiltStrength={5}
-        >
-          <BorderBeam duration={10} colorFrom="#f4a8b8" colorTo="#34d399" />
+        {/* Boxless Live Relationship Cosmos Counter */}
+        <div className="relative flex flex-col items-center py-6 text-center">
+          <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.3em] text-rose-200/90">
+            <Heart className="h-3.5 w-3.5 fill-rose-300 text-rose-300" />
+            <span>Together Since 20 August 2022</span>
+          </span>
 
-          <div className="flex flex-col items-center text-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-rose-300/25 bg-rose-500/10 px-4 py-1 text-[11px] font-semibold uppercase tracking-[0.26em] text-rose-200">
-              <Heart className="h-3.5 w-3.5 fill-rose-300 text-rose-300" />
-              <span>Together Since 20 August 2020</span>
+          <h2 className="mt-4 font-serif text-3xl font-semibold italic text-white sm:text-5xl">
+            Every Second Counting With You
+          </h2>
+          <p className="mt-2 text-sm text-white/65 sm:text-base">
+            That&apos;s{" "}
+            <span className="font-semibold text-amber-200">
+              {elapsed.totalDays.toLocaleString()} days
+            </span>{" "}
+            of choosing each other — and still counting live.
+          </p>
+
+          <div className="mt-9 flex flex-wrap items-end justify-center gap-x-2 gap-y-5 drop-shadow-[0_8px_28px_rgba(12,2,20,0.85)] sm:gap-x-3">
+            <RollingSegment value={elapsed.years} label="years" />
+            <ColonSeparator compact />
+            <RollingSegment value={elapsed.months} label="months" />
+            <ColonSeparator compact />
+            <RollingSegment value={elapsed.days} label="days" />
+            <span className="hidden sm:inline-flex">
+              <ColonSeparator compact />
             </span>
-
-            <h2 className="mt-4 font-serif text-3xl font-semibold italic text-white sm:text-5xl">
-              Every Second Counting With You
-            </h2>
-            <p className="mt-2 text-sm text-white/65 sm:text-base">
-              That&apos;s{" "}
-              <span className="font-semibold text-amber-200">
-                {elapsed.totalDays.toLocaleString()} days
-              </span>{" "}
-              of choosing each other — and still counting live.
-            </p>
-
-            <div className="mt-8 grid w-full grid-cols-3 gap-3 sm:grid-cols-6 sm:gap-4">
-              <RollingDigit value={elapsed.years} label="Years" />
-              <RollingDigit value={elapsed.months} label="Months" />
-              <RollingDigit value={elapsed.days} label="Days" />
-              <RollingDigit value={elapsed.hours} label="Hours" />
-              <RollingDigit value={elapsed.minutes} label="Mins" />
-              <RollingDigit value={elapsed.seconds} label="Secs" />
-            </div>
+            <RollingSegment value={elapsed.hours} label="hours" />
+            <ColonSeparator compact />
+            <RollingSegment value={elapsed.minutes} label="mins" />
+            <ColonSeparator pulse compact />
+            <RollingSegment value={elapsed.seconds} label="secs" accent />
           </div>
-        </SpotlightCard>
+        </div>
 
-        {/* Three Date Milestone Cards */}
-        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+        {/* Open Editorial Milestone Strip (no heavy card boxes) */}
+        <div className="mt-16 grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
           {milestones.map((m, idx) => {
             const Icon = m.icon;
             return (
               <motion.div
                 key={m.date}
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 26 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.3 }}
                 transition={{ duration: 0.65, delay: idx * 0.12 }}
+                className="relative pt-5"
               >
-                <SpotlightCard
-                  className="h-full p-6 sm:p-7"
-                  spotlightColor={m.color}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold uppercase tracking-[0.22em] text-amber-200/90">
-                      {m.date}
-                    </span>
-                    <Icon className="h-5 w-5 text-rose-200" />
-                  </div>
-                  <h3 className="mt-4 font-display text-xl font-bold text-white">
-                    {m.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-white/70">
-                    {m.desc}
-                  </p>
-                </SpotlightCard>
+                <div className="absolute left-0 right-0 top-0 h-[1px] bg-gradient-to-r from-pink-400/50 via-amber-200/35 to-transparent" />
+                <div className="flex items-center justify-between">
+                  <span className="font-clock text-xs font-semibold uppercase tracking-[0.24em] text-amber-200/90">
+                    {m.date}
+                  </span>
+                  <Icon className="h-4 w-4 text-rose-200/85" />
+                </div>
+                <h3 className="mt-3 font-display text-xl font-bold text-white">
+                  {m.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-white/70">
+                  {m.desc}
+                </p>
               </motion.div>
             );
           })}

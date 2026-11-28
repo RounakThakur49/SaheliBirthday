@@ -254,7 +254,7 @@ export function RiveStyleHeartMascot() {
       transition={{ type: "spring", stiffness: 360, damping: 18 }}
       aria-label="Send Saheli a heart"
       title="Boop me for love sparkles!"
-      className="group relative flex h-14 w-14 items-center justify-center rounded-full border border-rose-300/35 bg-black/55 shadow-[0_0_24px_rgba(244,168,184,0.3)] backdrop-blur-xl"
+      className="group relative flex h-14 w-14 items-center justify-center rounded-full border border-pink-300/50 bg-[#2b0938]/75 shadow-[0_0_28px_rgba(255,93,143,0.45)] backdrop-blur-xl"
     >
       <svg viewBox="0 0 64 64" className="h-10 w-10 overflow-visible">
         <defs>

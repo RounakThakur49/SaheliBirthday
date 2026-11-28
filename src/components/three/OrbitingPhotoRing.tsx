@@ -41,11 +41,11 @@ function CenterCrystalHeart() {
     <Float speed={2} rotationIntensity={0.25} floatIntensity={0.45}>
       <mesh ref={heartRef} geometry={heartGeometry}>
         <meshStandardMaterial
-          color="#fb7185"
-          emissive="#be123c"
-          emissiveIntensity={0.65}
-          roughness={0.18}
-          metalness={0.78}
+          color="#ff4d8d"
+          emissive="#c77dff"
+          emissiveIntensity={0.6}
+          roughness={0.14}
+          metalness={0.72}
         />
       </mesh>
     </Float>
@@ -114,6 +114,36 @@ function OrbitCutoutCard({
       Math.sin(state.clock.elapsedTime * 1.5 + index * 0.9) * 0.14;
   });
 
+  const isJpg = chapter.image.endsWith(".jpg");
+
+  const roundedAlphaMap = useMemo(() => {
+    if (!isJpg || typeof document === "undefined") return null;
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 256;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.fillStyle = "#000000";
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.fillStyle = "#ffffff";
+    const r = 34;
+    ctx.beginPath();
+    ctx.moveTo(r, 0);
+    ctx.lineTo(256 - r, 0);
+    ctx.quadraticCurveTo(256, 0, 256, r);
+    ctx.lineTo(256, 256 - r);
+    ctx.quadraticCurveTo(256, 256, 256 - r, 256);
+    ctx.lineTo(r, 256);
+    ctx.quadraticCurveTo(0, 256, 0, 256 - r);
+    ctx.lineTo(0, r);
+    ctx.quadraticCurveTo(0, 0, r, 0);
+    ctx.closePath();
+    ctx.fill();
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.needsUpdate = true;
+    return tex;
+  }, [isJpg]);
+
   if (!texture) return null;
 
   const h = 1.85;
@@ -140,6 +170,7 @@ function OrbitCutoutCard({
       <planeGeometry args={[w, h]} />
       <meshBasicMaterial
         map={texture}
+        alphaMap={roundedAlphaMap}
         transparent
         alphaTest={0.05}
         side={THREE.DoubleSide}
@@ -262,9 +293,10 @@ export function OrbitingPhotoRing({
         camera={{ position: [0, 0.55, 6.1], fov: 46 }}
         gl={{ alpha: true, antialias: true }}
       >
-        <ambientLight intensity={1.0} />
-        <pointLight position={[4, 4, 4]} intensity={2.2} color="#f7dfb9" />
-        <pointLight position={[-4, -2, 3]} intensity={1.8} color="#fb7185" />
+        <ambientLight intensity={1.15} />
+        <pointLight position={[4, 4, 4]} intensity={2.5} color="#ffd166" />
+        <pointLight position={[-4, -2, 3]} intensity={2.2} color="#ff4d8d" />
+        <pointLight position={[0, -3, 2]} intensity={1.6} color="#72efdd" />
         <CarouselRig
           selectedIdx={selectedIdx}
           onSelect={onSelect}

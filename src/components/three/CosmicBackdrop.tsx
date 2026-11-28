@@ -53,41 +53,44 @@ const auroraFragmentShader = /* glsl */ `
     vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
     vec2 p = (uv - 0.5) * aspect;
 
-    // Subtle mouse gravitational warp
+    // Mouse gravitational ripple
     vec2 m = (uMouse - 0.5) * aspect;
     float mouseDist = length(p - m);
-    vec2 warp = normalize(p - m + 0.0001) * exp(-mouseDist * 3.2) * 0.14;
+    vec2 warp = normalize(p - m + 0.0001) * exp(-mouseDist * 3.0) * 0.16;
 
-    float t = uTime * 0.16;
+    float t = uTime * 0.18;
     vec2 q = vec2(
-      fbm(p * 1.4 + warp + vec2(t, t * 0.6)),
-      fbm(p * 1.4 - warp + vec2(-t * 0.7, t * 0.9))
+      fbm(p * 1.45 + warp + vec2(t, t * 0.65)),
+      fbm(p * 1.45 - warp + vec2(-t * 0.7, t * 0.9))
     );
-    float f = fbm(p * 1.8 + q * 1.65 + vec2(0.0, uScroll * 1.8));
+    float f = fbm(p * 1.75 + q * 1.7 + vec2(0.0, uScroll * 1.9));
 
-    // Palette shifts gently across scroll chapters: Rose-Gold -> Emerald/Crimson -> Cosmic Violet
-    vec3 baseDark = vec3(0.025, 0.018, 0.048);
-    vec3 roseGold = vec3(0.95, 0.48, 0.62);
-    vec3 champagne = vec3(0.96, 0.80, 0.62);
-    vec3 emerald = vec3(0.08, 0.68, 0.48);
-    vec3 violet = vec3(0.45, 0.22, 0.78);
+    // Colourful Love Palette: Deep Berry Plum -> Hot Rose -> Sunset Coral/Gold -> Orchid Violet -> Aqua Dream
+    vec3 basePlum = vec3(0.11, 0.03, 0.15);
+    vec3 hotRose = vec3(1.0, 0.30, 0.56);
+    vec3 sunsetGold = vec3(1.0, 0.78, 0.40);
+    vec3 orchid = vec3(0.75, 0.42, 1.0);
+    vec3 aquaDream = vec3(0.32, 0.84, 0.88);
 
-    vec3 accentA = mix(roseGold, emerald, smoothstep(0.25, 0.62, uScroll));
-    accentA = mix(accentA, violet, smoothstep(0.65, 1.0, uScroll));
-    vec3 accentB = mix(champagne, roseGold, smoothstep(0.2, 0.8, uScroll));
+    vec3 accentA = mix(hotRose, orchid, smoothstep(0.15, 0.55, uScroll));
+    accentA = mix(accentA, aquaDream, smoothstep(0.60, 1.0, uScroll));
 
-    vec3 col = baseDark;
-    col += accentA * smoothstep(0.28, 0.95, f) * 0.34;
-    col += accentB * smoothstep(0.52, 1.0, q.x) * 0.22;
+    vec3 accentB = mix(sunsetGold, hotRose, smoothstep(0.25, 0.75, uScroll));
+    vec3 accentC = mix(orchid, sunsetGold, 0.5 + 0.5 * sin(uTime * 0.25));
 
-    // Cursor aurora halo
-    float halo = exp(-mouseDist * 4.5) * 0.20;
-    col += mix(roseGold, champagne, 0.5) * halo;
+    vec3 col = basePlum;
+    col += accentA * smoothstep(0.22, 0.92, f) * 0.48;
+    col += accentB * smoothstep(0.45, 0.98, q.x) * 0.34;
+    col += accentC * smoothstep(0.50, 0.95, q.y) * 0.24;
 
-    // Soft vignette + ultra-light film grain
-    float vig = 1.0 - smoothstep(0.45, 1.25, length(p));
-    col *= mix(0.65, 1.05, vig);
-    col += (hash(uv * uResolution + fract(uTime)) - 0.5) * 0.018;
+    // Warm cursor heart-aura halo
+    float halo = exp(-mouseDist * 4.2) * 0.26;
+    col += mix(hotRose, sunsetGold, 0.55) * halo;
+
+    // Gentle vignette preserving colourful radiance
+    float vig = 1.0 - smoothstep(0.5, 1.35, length(p));
+    col *= mix(0.78, 1.08, vig);
+    col += (hash(uv * uResolution + fract(uTime)) - 0.5) * 0.015;
 
     gl_FragColor = vec4(col, 1.0);
   }
@@ -149,10 +152,10 @@ const starVertexShader = /* glsl */ `
   void main() {
     vColor = aColor;
     vec3 pos = position;
-    pos.y = mod(pos.y + uTime * 0.08 + uScroll * 4.5 + 6.0, 12.0) - 6.0;
-    pos.x += sin(uTime * 0.4 + position.z * 2.0) * 0.18;
+    pos.y = mod(pos.y + uTime * 0.09 + uScroll * 4.5 + 6.0, 12.0) - 6.0;
+    pos.x += sin(uTime * 0.45 + position.z * 2.0) * 0.2;
     vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
-    gl_PointSize = aScale * (210.0 / -mvPosition.z);
+    gl_PointSize = aScale * (230.0 / -mvPosition.z);
     gl_Position = projectionMatrix * mvPosition;
   }
 `;
@@ -162,8 +165,8 @@ const starFragmentShader = /* glsl */ `
   void main() {
     float d = length(gl_PointCoord - vec2(0.5));
     if (d > 0.5) discard;
-    float alpha = pow(1.0 - d * 2.0, 2.2);
-    gl_FragColor = vec4(vColor, alpha * 0.85);
+    float alpha = pow(1.0 - d * 2.0, 2.0);
+    gl_FragColor = vec4(vColor, alpha * 0.92);
   }
 `;
 
@@ -175,24 +178,25 @@ function StarConstellation({
   scrollRef: React.MutableRefObject<number>;
 }) {
   const pointsRef = useRef<THREE.Points>(null);
-  const count = 900;
+  const count = 950;
 
   const { positions, scales, colors } = useMemo(() => {
     const pos = new Float32Array(count * 3);
     const scl = new Float32Array(count);
     const col = new Float32Array(count * 3);
     const palette = [
-      new THREE.Color("#f7dfb9"),
-      new THREE.Color("#f4a8b8"),
-      new THREE.Color("#ffffff"),
-      new THREE.Color("#6ee7b7"),
+      new THREE.Color("#ff5d8f"),
+      new THREE.Color("#ffd166"),
+      new THREE.Color("#c77dff"),
+      new THREE.Color("#72efdd"),
+      new THREE.Color("#ffb3c6"),
     ];
 
     for (let i = 0; i < count; i++) {
       pos[i * 3] = (Math.random() - 0.5) * 16;
       pos[i * 3 + 1] = (Math.random() - 0.5) * 12;
       pos[i * 3 + 2] = (Math.random() - 0.5) * 8 - 1;
-      scl[i] = 0.45 + Math.random() * 1.45;
+      scl[i] = 0.5 + Math.random() * 1.65;
       const c = palette[i % palette.length];
       col[i * 3] = c.r;
       col[i * 3 + 1] = c.g;
@@ -233,10 +237,7 @@ function StarConstellation({
   return (
     <points ref={pointsRef}>
       <bufferGeometry>
-        <bufferAttribute
-          attach="attributes-position"
-          args={[positions, 3]}
-        />
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
         <bufferAttribute attach="attributes-aScale" args={[scales, 1]} />
         <bufferAttribute attach="attributes-aColor" args={[colors, 3]} />
       </bufferGeometry>

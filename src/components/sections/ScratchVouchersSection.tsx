@@ -5,7 +5,7 @@ import { motion } from "motion/react";
 import confetti from "canvas-confetti";
 import { Gift, RotateCcw, Sparkles } from "lucide-react";
 import { BIRTHDAY_VOUCHERS, type BirthdayVoucher } from "@/data/saheli";
-import { BorderBeam, SpotlightCard } from "@/components/ui/MotionPrimitives";
+import { SpotlightCard } from "@/components/ui/MotionPrimitives";
 import { birthdayAudio } from "@/lib/audioSynth";
 
 function ScratchCard({
@@ -35,10 +35,10 @@ function ScratchCard({
 
     ctx.globalCompositeOperation = "source-over";
     const grad = ctx.createLinearGradient(0, 0, width, height);
-    grad.addColorStop(0, "#f4a8b8");
-    grad.addColorStop(0.45, "#f7dfb9");
-    grad.addColorStop(0.75, "#e2b4bd");
-    grad.addColorStop(1, "#34d399");
+    grad.addColorStop(0, "#ff5d8f");
+    grad.addColorStop(0.35, "#ffd166");
+    grad.addColorStop(0.7, "#c77dff");
+    grad.addColorStop(1, "#56cfe1");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
 
@@ -129,19 +129,16 @@ function ScratchCard({
 
   return (
     <SpotlightCard
-      className="relative overflow-hidden p-1"
+      className="relative overflow-hidden border-0 bg-transparent shadow-[0_22px_60px_rgba(10,2,18,0.65)]"
       spotlightColor={`${voucher.accent}28`}
       tiltStrength={5}
     >
-      <div className="relative flex min-h-[190px] flex-col justify-between rounded-[22px] bg-[#0e0817]/90 p-5 sm:p-6">
+      <div className="relative flex min-h-[190px] flex-col justify-between rounded-3xl bg-gradient-to-br from-[#2d0b3d]/90 via-[#3d0e47]/85 to-[#240a36]/90 p-5 sm:p-6">
         <div className="flex items-center justify-between">
           <span className="text-2xl">{voucher.emoji}</span>
           <span
-            className="rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.2em]"
-            style={{
-              borderColor: `${voucher.accent}60`,
-              color: voucher.accent,
-            }}
+            className="font-clock text-[10px] font-bold uppercase tracking-[0.22em]"
+            style={{ color: voucher.accent }}
           >
             {revealed ? "Unlocked ♥" : voucher.code}
           </span>
@@ -204,7 +201,7 @@ export function ScratchVouchersSection() {
     >
       <div className="mb-10 flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
         <div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-amber-200/30 bg-amber-300/10 px-4 py-1 text-[11px] font-semibold uppercase tracking-[0.26em] text-amber-100">
+          <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.3em] text-amber-200/90">
             <Gift className="h-3.5 w-3.5 text-rose-300" />
             <span>Interactive Foil Coupons</span>
           </span>
@@ -212,23 +209,22 @@ export function ScratchVouchersSection() {
             Scratch Your <span className="text-gradient-love">Birthday Gifts</span>
           </h2>
           <p className="mt-2 max-w-xl text-sm text-white/65 sm:text-base">
-            Rub the holographic foil with your finger or mouse to unlock four
-            real-world promises from me.
+            Rub the holographic foil with your finger or mouse to unlock two
+            real-world birthday treats waiting for you.
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => setResetSeed((s) => s + 1)}
-          className="glass-panel inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-rose-100 transition hover:bg-white/10"
+          className="inline-flex items-center gap-2 rounded-full bg-white/10 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-rose-100 backdrop-blur-md transition hover:bg-white/20"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           <span>Reset Foil</span>
         </button>
       </div>
 
-      <div className="relative grid grid-cols-1 gap-5 md:grid-cols-2">
-        <BorderBeam duration={14} colorFrom="#f7dfb9" colorTo="#10b981" />
+      <div className="relative grid grid-cols-1 gap-6 md:grid-cols-2">
         {BIRTHDAY_VOUCHERS.map((voucher) => (
           <ScratchCard
             key={voucher.id}

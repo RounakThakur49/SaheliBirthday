@@ -3,89 +3,108 @@
 @tailwind utilities;
 
 :root {
-  --background: #07050c;
-  --foreground: #fdf8f5;
+  --background: #1b0724;
+  --foreground: #fff7fb;
   --font-syne: "Syne", system-ui, sans-serif;
   --font-cormorant: "Cormorant Garamond", Georgia, serif;
   --font-jakarta: "Plus Jakarta Sans", system-ui, sans-serif;
 }
 
 html {
-  background-color: #07050c;
-  color: #fdf8f5;
+  background-color: #1b0724;
+  color: #fff7fb;
   scroll-behavior: auto;
 }
 
 body {
-  background-color: #07050c;
-  color: #fdf8f5;
+  background: radial-gradient(
+      circle at 20% 15%,
+      rgba(255, 77, 141, 0.24),
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 80% 25%,
+      rgba(255, 209, 102, 0.18),
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 50% 85%,
+      rgba(199, 125, 255, 0.22),
+      transparent 50%
+    ),
+    #1b0724;
+  color: #fff7fb;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 ::selection {
-  background: rgba(244, 168, 184, 0.35);
+  background: rgba(255, 93, 143, 0.45);
   color: #ffffff;
 }
 
-/* Custom sleek scrollbar */
+/* Vibrant love scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #07050c;
+  background: #1b0724;
 }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #f4a8b8, #10b981, #e11d48);
+  background: linear-gradient(180deg, #ff5d8f, #ffd166, #c77dff, #4cc9f0);
   border-radius: 9999px;
 }
 
-/* Text gradient utility */
+/* Colourful Love text gradients */
 .text-gradient-love {
   background: linear-gradient(
-    120deg,
-    #fff5f7 0%,
-    #f7dfb9 28%,
-    #f4a8b8 56%,
-    #fb7185 80%,
-    #fff5f7 100%
+    115deg,
+    #fff5fa 0%,
+    #ffd166 22%,
+    #ff5d8f 48%,
+    #c77dff 74%,
+    #72efdd 92%,
+    #fff5fa 100%
   );
-  background-size: 200% auto;
+  background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: shimmer 6s linear infinite;
+  animation: shimmer 5.5s linear infinite;
 }
 
 .text-gradient-jewel {
   background: linear-gradient(
     120deg,
-    #6ee7b7 0%,
-    #f7dfb9 45%,
-    #f472b6 85%
+    #ffd166 0%,
+    #ff5d8f 38%,
+    #c77dff 70%,
+    #56cfe1 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* Glass surface */
+/* Luminous frosted love glass surface */
 .glass-panel {
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.08) 0%,
-    rgba(255, 255, 255, 0.02) 100%
+    rgba(255, 192, 224, 0.14) 0%,
+    rgba(199, 125, 255, 0.08) 50%,
+    rgba(255, 209, 102, 0.06) 100%
   );
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 198, 224, 0.24);
+  box-shadow: 0 12px 36px rgba(24, 4, 34, 0.35);
 }
 
-/* Cutout drop shadow glow */
+/* Cutout warm colourful glow */
 .cutout-glow {
-  filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.65))
-    drop-shadow(0 0 28px rgba(244, 168, 184, 0.25));
+  filter: drop-shadow(0 22px 34px rgba(24, 4, 34, 0.6))
+    drop-shadow(0 0 30px rgba(255, 93, 143, 0.38));
 }
 
 /* Lenis smooth scroll recommended styles */

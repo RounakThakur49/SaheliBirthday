@@ -13,7 +13,6 @@ import {
   Wind,
 } from "lucide-react";
 import { LOVE_LETTER_PARAGRAPHS, SAHELI_PROFILE } from "@/data/saheli";
-import { BorderBeam, SpotlightCard } from "@/components/ui/MotionPrimitives";
 import { birthdayAudio } from "@/lib/audioSynth";
 
 export function WishCakeSection() {
@@ -167,33 +166,38 @@ export function WishCakeSection() {
       id="make-a-wish"
       className="relative z-10 mx-auto max-w-5xl px-5 py-24 sm:px-10 sm:py-28"
     >
-      <SpotlightCard
-        className="relative overflow-hidden p-6 sm:p-12"
-        spotlightColor="rgba(247, 223, 185, 0.2)"
-        tiltStrength={4}
-      >
-        <BorderBeam duration={9} colorFrom="#f7dfb9" colorTo="#fb7185" />
+      <div className="relative flex flex-col items-center text-center">
+        <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.3em] text-amber-200/90">
+          <Flame className="h-3.5 w-3.5 text-amber-300" />
+          <span>The 23rd Birthday Ritual</span>
+        </span>
 
-        <div className="relative z-10 flex flex-col items-center text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-amber-200/30 bg-amber-300/10 px-4 py-1 text-[11px] font-semibold uppercase tracking-[0.26em] text-amber-100">
-            <Flame className="h-3.5 w-3.5 text-amber-300" />
-            <span>The 23rd Birthday Ritual</span>
-          </span>
+        <h2 className="mt-3 font-display text-3xl font-extrabold text-white sm:text-5xl">
+          {candlesLit
+            ? "Make a Secret Wish, Saheli"
+            : "Your Wish Is Sent to the Stars ✨"}
+        </h2>
 
-          <h2 className="mt-4 font-display text-3xl font-extrabold text-white sm:text-5xl">
-            {candlesLit
-              ? "Make a Secret Wish, Saheli"
-              : "Your Wish Is Sent to the Stars ✨"}
-          </h2>
+        <p className="mt-2 max-w-lg text-sm text-white/65 sm:text-base">
+          {candlesLit
+            ? "Close your eyes, make your biggest 23rd birthday wish, and blow into your microphone (or tap the cake) to blow out the candles."
+            : "The candles are out, the song is playing, and your birthday letter is unlocked below."}
+        </p>
 
-          <p className="mt-2 max-w-lg text-sm text-white/65 sm:text-base">
-            {candlesLit
-              ? "Close your eyes, make your biggest 23rd birthday wish, and blow into your microphone (or tap the cake) to blow out the candles."
-              : "The candles are out, the song is playing, and your birthday letter is unlocked below."}
-          </p>
-
-          {/* Interactive SVG Cake Stage */}
-          <div className="relative my-8 flex h-64 w-full max-w-sm items-center justify-center">
+        {/* Interactive SVG Cake Stage with Celestial Orbit Halo */}
+        <div className="relative my-10 flex h-72 w-full max-w-md items-center justify-center">
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
+            className="pointer-events-none absolute h-64 w-64 rounded-full border border-dashed border-pink-300/25 sm:h-72 sm:w-72"
+          >
+            <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-amber-200 shadow-[0_0_12px_#ffd166]" />
+          </motion.div>
+          <motion.div
+            animate={{ rotate: -360 }}
+            transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+            className="pointer-events-none absolute h-52 w-52 rounded-full border border-amber-200/20 sm:h-56 sm:w-56"
+          />
             {showLottieBurst && (
               <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
                 {Array.from({ length: 12 }).map((_, i) => {
@@ -362,10 +366,10 @@ export function WishCakeSection() {
                   onClick={startMicBlowDetection}
                   whileHover={{ scale: 1.04 }}
                   whileTap={{ scale: 0.96 }}
-                  className={`inline-flex items-center gap-2 rounded-full border px-6 py-3.5 text-xs font-bold uppercase tracking-[0.2em] transition ${
+                  className={`inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-xs font-bold uppercase tracking-[0.2em] backdrop-blur-md transition ${
                     micActive
-                      ? "border-emerald-300/60 bg-emerald-400/20 text-emerald-100 shadow-[0_0_24px_rgba(52,211,153,0.35)]"
-                      : "border-white/20 bg-white/5 text-white hover:bg-white/10"
+                      ? "bg-emerald-400/25 text-emerald-100 shadow-[0_0_24px_rgba(52,211,153,0.35)]"
+                      : "bg-white/10 text-white hover:bg-white/20"
                   }`}
                 >
                   {micActive ? (
@@ -416,7 +420,7 @@ export function WishCakeSection() {
                 transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
                 className="mt-10 w-full max-w-2xl overflow-hidden text-left"
               >
-                <div className="rounded-3xl border border-rose-200/25 bg-black/45 p-6 shadow-2xl backdrop-blur-xl sm:p-9">
+                <div className="rounded-3xl bg-gradient-to-br from-[#2a0838]/75 via-[#3d0d42]/70 to-[#220731]/75 p-6 shadow-[0_24px_70px_rgba(10,2,18,0.65)] backdrop-blur-2xl sm:p-10">
                   <div className="mb-5 flex items-center justify-between border-b border-white/10 pb-4">
                     <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.24em] text-rose-200">
                       <MailOpen className="h-4 w-4 text-amber-200" />
@@ -446,8 +450,7 @@ export function WishCakeSection() {
               </motion.div>
             )}
           </AnimatePresence>
-        </div>
-      </SpotlightCard>
+      </div>
     </section>
   );
 }

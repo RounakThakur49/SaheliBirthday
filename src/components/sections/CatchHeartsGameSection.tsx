@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import confetti from "canvas-confetti";
 import { Gamepad2, Heart, Play, RotateCcw, Sparkles, Trophy } from "lucide-react";
-import { BorderBeam, SpotlightCard } from "@/components/ui/MotionPrimitives";
 import { birthdayAudio } from "@/lib/audioSynth";
 
 interface FallingItem {
@@ -150,11 +149,11 @@ export function CatchHeartsGameSection() {
       className="relative z-10 mx-auto max-w-5xl px-5 py-20 sm:px-10 sm:py-28"
     >
       <div className="mb-8 flex flex-col items-center text-center">
-        <span className="inline-flex items-center gap-2 rounded-full border border-rose-300/25 bg-rose-500/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.26em] text-rose-200">
+        <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.3em] text-rose-200/90">
           <Gamepad2 className="h-3.5 w-3.5" />
           <span>Birthday Arcade Mini-Game</span>
         </span>
-        <h2 className="mt-4 font-display text-3xl font-extrabold text-white sm:text-5xl">
+        <h2 className="mt-3 font-display text-3xl font-extrabold text-white sm:text-5xl">
           Catch <span className="text-gradient-love">23 Hearts</span> for Saheli
         </h2>
         <p className="mt-2 max-w-xl text-sm text-white/65 sm:text-base">
@@ -163,23 +162,18 @@ export function CatchHeartsGameSection() {
         </p>
       </div>
 
-      <SpotlightCard
-        className="relative overflow-hidden p-4 sm:p-6"
-        spotlightColor="rgba(244, 168, 184, 0.2)"
-        tiltStrength={2}
-      >
-        <BorderBeam duration={10} colorFrom="#fb7185" colorTo="#f7dfb9" />
-
-        {/* Score HUD */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/35 px-4 py-3">
+      <div className="relative">
+        {/* Boxless Score HUD */}
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 px-1">
           <div className="flex items-center gap-2.5">
             <Heart className="h-5 w-5 fill-rose-400 text-rose-400" />
-            <span className="font-display text-lg font-bold text-white">
-              {score} <span className="text-white/45">/ {TARGET_SCORE}</span>
+            <span className="font-clock text-2xl font-bold text-white">
+              {String(score).padStart(2, "0")}{" "}
+              <span className="text-base text-white/45">/ {TARGET_SCORE}</span>
             </span>
           </div>
 
-          <div className="h-2.5 flex-1 max-w-xs overflow-hidden rounded-full bg-white/10">
+          <div className="h-2 flex-1 max-w-xs overflow-hidden rounded-full bg-white/10">
             <motion.div
               className="h-full rounded-full bg-gradient-to-r from-rose-400 via-amber-200 to-emerald-400"
               animate={{ width: `${(score / TARGET_SCORE) * 100}%` }}
@@ -190,7 +184,7 @@ export function CatchHeartsGameSection() {
           <button
             type="button"
             onClick={startGame}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-white/20"
+            className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-white backdrop-blur-md transition hover:bg-white/20"
           >
             {gameState === "idle" ? (
               <>
@@ -206,12 +200,12 @@ export function CatchHeartsGameSection() {
           </button>
         </div>
 
-        {/* Play Arena */}
+        {/* Play Arena (no harsh outline) */}
         <div
           ref={arenaRef}
           onPointerMove={(e) => movePlayerFromClientX(e.clientX)}
           onPointerDown={(e) => movePlayerFromClientX(e.clientX)}
-          className="relative h-[380px] w-full overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#0c0716]/90 via-[#140a21]/85 to-[#1f0d24]/90 select-none touch-none sm:h-[430px]"
+          className="relative h-[380px] w-full overflow-hidden rounded-3xl bg-gradient-to-b from-[#2a083b]/70 via-[#47104c]/65 to-[#6e1549]/65 shadow-[0_24px_70px_rgba(10,2,18,0.65)] backdrop-blur-md select-none touch-none sm:h-[430px]"
         >
           {/* Falling Hearts & Golden Stars */}
           {items.map((item) => (
@@ -299,12 +293,12 @@ export function CatchHeartsGameSection() {
               </h3>
               <p className="mt-3 max-w-md font-serif text-xl italic leading-relaxed text-rose-100">
                 &ldquo;You caught all 23 hearts in seconds — just like you caught
-                mine back on 20 August 2020 and never let go.&rdquo;
+                mine back on 20 August 2022 and never let go.&rdquo;
               </p>
               <button
                 type="button"
                 onClick={startGame}
-                className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-white hover:bg-white/20"
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/15 px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-white backdrop-blur-md hover:bg-white/25"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>Play Again</span>
@@ -312,7 +306,7 @@ export function CatchHeartsGameSection() {
             </motion.div>
           )}
         </div>
-      </SpotlightCard>
+      </div>
     </section>
   );
 }

@@ -30,6 +30,12 @@ const photoFragmentShader = /* glsl */ `
   uniform vec2 uHoverPos;
   uniform float uHover;
   uniform vec3 uAccent;
+  uniform float uRoundMask;
+
+  float sdRoundBox(vec2 p, vec2 b, float r) {
+    vec2 q = abs(p) - b + r;
+    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
+  }
 
   void main() {
     float dist = distance(vUv, uHoverPos);
@@ -46,6 +52,17 @@ const photoFragmentShader = /* glsl */ `
       texture2D(uTexture, uvG).g,
       texture2D(uTexture, uvB).b
     );
+
+    if (uRoundMask > 0.5) {
+      float d = sdRoundBox((vUv + dir * wave) - 0.5, vec2(0.46, 0.46), 0.09);
+      float maskAlpha = 1.0 - smoothstep(-0.012, 0.012, d);
+      float borderGlow = exp(-abs(d) * 55.0);
+      float spotlight = exp(-dist * 4.0) * uHover * 0.22;
+      vec3 glowCol = uAccent * borderGlow * (0.75 + 0.35 * sin(uTime * 3.0 + vUv.y * 8.0));
+      vec3 finalCol = texCol * maskAlpha + glowCol * maskAlpha + uAccent * spotlight * maskAlpha;
+      gl_FragColor = vec4(finalCol, clamp(maskAlpha + borderGlow * 0.35, 0.0, 1.0));
+      return;
+    }
 
     // Subtle edge aura shimmer on transparent cutout
     float px = 0.012;
@@ -100,6 +117,7 @@ function LiquidPortraitPlane({
       uHover: { value: 0 },
       uHoverPos: { value: new THREE.Vector2(0.5, 0.5) },
       uAccent: { value: new THREE.Color(accentHex) },
+      uRoundMask: { value: imageUrl.endsWith(".jpg") ? 1.0 : 0.0 },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
@@ -108,6 +126,10 @@ function LiquidPortraitPlane({
   useEffect(() => {
     uniforms.uTexture.value = texture;
   }, [texture, uniforms]);
+
+  useEffect(() => {
+    uniforms.uRoundMask.value = imageUrl.endsWith(".jpg") ? 1.0 : 0.0;
+  }, [imageUrl, uniforms]);
 
   useEffect(() => {
     uniforms.uAccent.value.set(accentHex);
@@ -198,7 +220,7 @@ export function ShaderPhotoPortal({
           hoverPosRef={hoverPosRef}
         />
       </Canvas>
-      <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full border border-white/15 bg-black/50 px-3 py-1 text-[11px] uppercase tracking-[0.2em] text-rose-200/80 backdrop-blur-md">
+      <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 font-clock text-[10px] uppercase tracking-[0.22em] text-rose-200/70">
         Move cursor / finger over shader
       </div>
     </div>

@@ -40,50 +40,49 @@ function HeroSculpture({
   return (
     <group ref={groupRef}>
       <Float speed={2.2} rotationIntensity={0.6} floatIntensity={0.9}>
-        {/* Iridescent liquid heart-aura core behind Saheli */}
         <mesh scale={1.32}>
           <torusKnotGeometry args={[0.92, 0.24, 160, 32, 2, 3]} />
           <MeshDistortMaterial
-            color="#f4a8b8"
-            emissive="#4c0519"
+            color="#ff5d8f"
+            emissive="#c77dff"
             emissiveIntensity={0.55}
             roughness={0.14}
-            metalness={0.82}
+            metalness={0.78}
             distort={0.28}
             speed={2.2}
           />
         </mesh>
       </Float>
 
-      {/* Orbiting Rose-Gold & Emerald Halos */}
+      {/* Orbiting Sunset Gold & Aqua-Teal Love Halos */}
       <mesh ref={ringRef} rotation={[Math.PI / 3, 0.2, 0]}>
-        <torusGeometry args={[2.05, 0.022, 16, 120]} />
+        <torusGeometry args={[2.05, 0.024, 16, 120]} />
         <meshStandardMaterial
-          color="#f7dfb9"
-          emissive="#f7dfb9"
-          emissiveIntensity={0.65}
+          color="#ffd166"
+          emissive="#ffd166"
+          emissiveIntensity={0.75}
           metalness={0.9}
           roughness={0.1}
         />
       </mesh>
 
       <mesh ref={ring2Ref} rotation={[-Math.PI / 4, 0.4, 0]}>
-        <torusGeometry args={[2.35, 0.016, 16, 120]} />
+        <torusGeometry args={[2.35, 0.018, 16, 120]} />
         <meshStandardMaterial
-          color="#34d399"
-          emissive="#10b981"
-          emissiveIntensity={0.6}
+          color="#72efdd"
+          emissive="#4cc9f0"
+          emissiveIntensity={0.7}
           metalness={0.9}
           roughness={0.15}
         />
       </mesh>
 
       <Sparkles
-        count={65}
-        scale={5.2}
-        size={2.8}
-        speed={0.45}
-        color="#f7dfb9"
+        count={75}
+        scale={5.4}
+        size={3.0}
+        speed={0.5}
+        color="#ffd166"
       />
     </group>
   );
@@ -108,10 +107,10 @@ export function HeroOrbScene() {
         camera={{ position: [0, 0, 5.2], fov: 45 }}
         gl={{ alpha: true, antialias: true }}
       >
-        <ambientLight intensity={0.8} />
-        <pointLight position={[4, 4, 4]} intensity={2.4} color="#f7dfb9" />
-        <pointLight position={[-4, -3, 3]} intensity={1.9} color="#fb7185" />
-        <pointLight position={[0, 3, -2]} intensity={1.4} color="#34d399" />
+        <ambientLight intensity={0.95} />
+        <pointLight position={[4, 4, 4]} intensity={2.6} color="#ffd166" />
+        <pointLight position={[-4, -3, 3]} intensity={2.3} color="#ff4d8d" />
+        <pointLight position={[0, 3, -2]} intensity={1.8} color="#72efdd" />
         <HeroSculpture pointerRef={pointerRef} />
       </Canvas>
     </div>

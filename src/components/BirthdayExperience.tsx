@@ -25,7 +25,7 @@ const CosmicBackdrop = dynamic(
 
 const NAV_CHAPTERS = [
   { href: "#hero", label: "Intro" },
-  { href: "#timeline", label: "2020" },
+  { href: "#timeline", label: "2022" },
   { href: "#pinned-story", label: "Frames" },
   { href: "#orbit-ring", label: "3D Ring" },
   { href: "#shader-gallery", label: "Shader" },
@@ -59,13 +59,13 @@ export function BirthdayExperience() {
         {/* Top Scroll Progress Beam */}
         <motion.div
           style={{ scaleX }}
-          className="fixed left-0 right-0 top-0 z-40 h-[3px] origin-left bg-gradient-to-r from-rose-400 via-amber-200 to-emerald-400"
+          className="fixed left-0 right-0 top-0 z-40 h-[3px] origin-left bg-gradient-to-r from-pink-400 via-amber-300 to-cyan-300"
         />
 
         {/* Desktop Floating Chapter Navigation Pill */}
         <nav
           aria-label="Birthday story chapters"
-          className="fixed left-1/2 top-4 z-30 hidden -translate-x-1/2 items-center gap-0.5 whitespace-nowrap rounded-full border border-white/10 bg-black/50 px-2 py-1.5 backdrop-blur-xl lg:flex"
+          className="fixed left-1/2 top-4 z-30 hidden -translate-x-1/2 items-center gap-0.5 whitespace-nowrap rounded-full bg-[#1a0525]/60 px-2.5 py-1.5 shadow-[0_12px_36px_rgba(12,2,20,0.55)] backdrop-blur-xl lg:flex"
         >
           {NAV_CHAPTERS.map((item) => (
             <a

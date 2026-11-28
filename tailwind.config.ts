@@ -10,16 +10,17 @@ const config: Config = {
     extend: {
       fontFamily: {
         display: ["var(--font-syne)", "sans-serif"],
+        clock: ['"Oxanium"', "var(--font-syne)", "ui-monospace", "monospace"],
         serif: ["var(--font-cormorant)", "Georgia", "serif"],
         sans: ["var(--font-jakarta)", "system-ui", "sans-serif"],
       },
       colors: {
-        obsidian: "#07050c",
-        velvet: "#120a1f",
-        roseGold: "#f4a8b8",
-        champagne: "#f7dfb9",
-        emeraldGlow: "#10b981",
-        crimsonGlow: "#e11d48",
+        obsidian: "#1b0724",
+        velvet: "#2c0b3a",
+        roseGold: "#ff75a0",
+        champagne: "#ffd166",
+        emeraldGlow: "#4cc9f0",
+        crimsonGlow: "#ff4d8d",
       },
       animation: {
         "border-beam": "border-beam calc(var(--duration)*1s) infinite linear",
